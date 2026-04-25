@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Star Usage Heatmap</title>
+<script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:'Inter',system-ui,sans-serif; background:#f8fafc; color:#1a1d2e; }
+  #header { padding:32px 40px 16px; }
+  #header h1 { font-size:24px; font-weight:700; letter-spacing:-0.3px; }
+  #header p  { font-size:13px; color:#64748b; margin-top:6px; max-width:760px; line-height:1.6; }
+  #chart { width:100%; height:calc(100vh - 150px); min-height:600px; }
+  #footer { padding:8px 40px 16px; font-size:11px; color:#94a3b8; }
+</style>
+</head>
+<body>
+<div id="header">
+  <h1>Act II &nbsp;·&nbsp; The Universal Stars</h1>
+  <p>The 60 most cross-culturally shared stars (rows), each culture (columns). <b>Color intensity</b> encodes
+     how many constellation lines connect to that star within a culture — a proxy for its symbolic importance.
+     Stars like <i>Mintaka</i> and <i>Dubhe</i> appear across the world; blank cells mean a culture never
+     looked up at that star. Cultures are grouped left-to-right by region.</p>
+</div>
+<div id="chart"></div>
+<div id="footer">
+  Cell value = degree (number of constellation-line connections) of that star in that culture. 0 = star not recorded.
+  &nbsp;|&nbsp; Rows sorted by number of cultures that use the star (most universal at top).
+</div>
+
+<script>
+const D = {"stars": [25930, 26727, 26311, 59774, 58001, 53910, 54061, 62956, 67301, 65378, 21421, 746, 78265, 78401, 4427, 86670, 85927, 78820, 81266, 80763, 82396, 6686, 17499, 3179, 17608, 20205, 8886, 87073, 27989, 24436, 20889, 20455, 86228, 82514, 25336, 36850, 17702, 61084, 60718, 62434, 59747, 84143, 27366, 37826, 17847, 113881, 80112, 97649, 78159, 76267, 91262, 76952, 85696, 17531, 113963, 90185, 77512, 75695, 37279, 92855], "star_labels": {"25930": "Mintaka", "26727": "Alnitak", "26311": "Alnilam", "59774": "Megrez", "58001": "Phecda", "53910": "Merak", "54061": "Dubhe", "62956": "Alioth", "67301": "Alkaid", "65378": "Mizar", "21421": "Aldebaran", "746": "Caph", "78265": "Fang", "78401": "Dschubba", "4427": "Navi", "86670": "Mula", "85927": "Shaula", "78820": "Acrab", "81266": "Paikauhale", "80763": "Antares", "82396": "Larawag", "6686": "Ruchbah", "17499": "Electra", "3179": "Shedar", "17608": "Merope", "20205": "Prima Hyadum", "8886": "Segin", "87073": "Girtab", "27989": "Betelgeuse", "24436": "Rigel", "20889": "Ain", "20455": "Secunda Hyadum", "86228": "Sargas", "82514": "Xamidimura", "25336": "Bellatrix", "36850": "Castor", "17702": "Alcyone", "61084": "Gacrux", "60718": "Acrux", "62434": "Mimosa", "59747": "Imai", "84143": "HIP 84143", "27366": "Saiph", "37826": "Pollux", "17847": "Atlas", "113881": "Scheat", "80112": "Alniyat", "97649": "Altair", "78159": "HIP 78159", "76267": "Alphecca", "91262": "Vega", "76952": "HIP 76952", "85696": "Lesath", "17531": "Taygeta", "113963": "Markab", "90185": "Kaus Australis", "77512": "HIP 77512", "75695": "Nusakan", "37279": "Procyon", "92855": "Nunki"}, "star_culture_count": {"25930": 30, "26727": 30, "26311": 29, "59774": 25, "58001": 25, "53910": 25, "54061": 25, "62956": 25, "67301": 25, "65378": 25, "21421": 22, "746": 22, "78265": 21, "78401": 21, "4427": 21, "86670": 21, "85927": 21, "78820": 20, "81266": 20, "80763": 20, "82396": 20, "6686": 20, "17499": 20, "3179": 20, "17608": 20, "20205": 19, "8886": 19, "87073": 19, "27989": 19, "24436": 19, "20889": 18, "20455": 18, "86228": 18, "82514": 18, "25336": 18, "36850": 18, "17702": 18, "61084": 17, "60718": 17, "62434": 17, "59747": 17, "84143": 17, "27366": 17, "37826": 17, "17847": 17, "113881": 16, "80112": 16, "97649": 16, "78159": 16, "76267": 16, "91262": 16, "76952": 16, "85696": 16, "17531": 16, "113963": 15, "90185": 15, "77512": 15, "75695": 15, "37279": 14, "92855": 14}, "cultures": ["tukano", "tupi", "lokono", "navajo", "northern_andes", "aztec", "inuit", "blackfoot", "boorong", "hawaiian_starlines", "anutan", "tongan", "maori", "chinese", "korean", "japanese_moon_stations", "indian", "mandar", "bugis", "mongolian", "siberian", "arabic_al-sufi", "arabic_ancient", "egyptian", "arabic_lunar_stations", "arabic_arabian_peninsula", "western", "ruelle", "romanian", "belarusian", "macedonian", "sardinian", "norse", "sami"], "culture_names": {"tukano": "Tukano", "tupi": "Tup\u00ed", "lokono": "Lokono", "navajo": "Navajo", "northern_andes": "Northern Andes", "aztec": "Aztec", "inuit": "Inuit", "blackfoot": "Blackfoot", "boorong": "Boorong", "hawaiian_starlines": "Hawaiian", "anutan": "Anutan", "tongan": "Tongan", "maori": "M\u0101ori", "chinese": "Chinese", "korean": "Korean", "japanese_moon_stations": "Japanese", "indian": "Indian", "mandar": "Mandar", "bugis": "Bugis", "mongolian": "Mongolian", "siberian": "Siberian", "arabic_al-sufi": "Arabic (Al-Sufi)", "arabic_ancient": "Arabic (Ancient)", "egyptian": "Egyptian", "arabic_lunar_stations": "Arabic (Lunar Stations)", "arabic_arabian_peninsula": "Arabic (Arabian Peninsula)", "western": "Western", "ruelle": "Ruelle", "romanian": "Romanian", "belarusian": "Belarusian", "macedonian": "Macedonian", "sardinian": "Sardinian", "norse": "Norse", "sami": "S\u00e1mi"}, "culture_regions": {"tukano": "America", "tupi": "America", "lokono": "America", "navajo": "America", "northern_andes": "America", "aztec": "America", "inuit": "America", "blackfoot": "America", "boorong": "Oceania", "hawaiian_starlines": "Oceania", "anutan": "Oceania", "tongan": "Oceania", "maori": "Oceania", "chinese": "Asia", "korean": "Asia", "japanese_moon_stations": "Asia", "indian": "Asia", "mandar": "Asia", "bugis": "Asia", "mongolian": "Asia", "siberian": "Asia", "arabic_al-sufi": "Middle East", "arabic_ancient": "Middle East", "egyptian": "Middle East", "arabic_lunar_stations": "Middle East", "arabic_arabian_peninsula": "Middle East", "western": "Europe", "ruelle": "Europe", "romanian": "Europe", "belarusian": "Europe", "macedonian": "Europe", "sardinian": "Europe", "norse": "Europe", "sami": "Europe"}, "matrix": [[1, 3, 1, 3, 0, 1, 1, 0, 2, 3, 1, 3, 3, 3, 3, 3, 0, 1, 3, 0, 1, 3, 4, 3, 4, 4, 3, 1, 5, 3, 1, 3, 1, 1], [2, 3, 1, 3, 0, 1, 1, 0, 3, 3, 1, 3, 2, 3, 3, 1, 0, 1, 3, 0, 2, 3, 4, 3, 4, 4, 3, 1, 4, 3, 2, 3, 1, 1], [2, 4, 2, 2, 0, 3, 2, 0, 0, 2, 2, 5, 4, 3, 3, 2, 0, 2, 5, 0, 2, 3, 4, 2, 4, 4, 2, 7, 7, 2, 2, 2, 2, 2], [2, 0, 3, 2, 0, 0, 3, 2, 0, 3, 0, 0, 0, 2, 2, 0, 0, 1, 5, 3, 3, 3, 2, 3, 2, 2, 3, 3, 3, 3, 3, 3, 3, 2], [2, 0, 2, 2, 0, 0, 2, 2, 0, 2, 0, 0, 0, 2, 2, 0, 0, 1, 5, 2, 2, 4, 2, 2, 2, 2, 3, 3, 3, 2, 2, 2, 2, 1], [2, 0, 2, 3, 0, 0, 2, 2, 0, 2, 0, 0, 0, 2, 2, 0, 0, 1, 3, 2, 2, 2, 2, 2, 2, 2, 3, 4, 3, 2, 2, 2, 2, 1], [1, 0, 2, 3, 0, 0, 2, 1, 0, 3, 0, 0, 0, 1, 1, 0, 0, 2, 3, 2, 2, 2, 1, 2, 1, 1, 3, 3, 3, 2, 2, 2, 2, 1], [2, 0, 2, 5, 0, 0, 2, 2, 0, 2, 0, 0, 0, 2, 2, 0, 0, 2, 4, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2], [1, 0, 1, 2, 0, 0, 1, 1, 0, 2, 0, 0, 0, 1, 1, 0, 0, 1, 4, 1, 1, 1, 1, 3, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], [2, 0, 2, 2, 0, 0, 2, 2, 0, 2, 0, 0, 0, 2, 2, 0, 0, 1, 4, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2], [1, 5, 1, 0, 0, 0, 1, 0, 2, 0, 1, 1, 3, 2, 2, 1, 2, 0, 0, 0, 0, 2, 2, 1, 0, 0, 3, 3, 4, 1, 1, 2, 1, 0], [6, 4, 0, 3, 2, 0, 3, 0, 0, 2, 0, 1, 0, 1, 4, 0, 0, 0, 0, 1, 0, 4, 4, 1, 2, 1, 1, 2, 1, 2, 2, 1, 0, 1], [1, 2, 0, 2, 0, 1, 0, 0, 2, 1, 3, 0, 0, 2, 2, 2, 1, 2, 2, 0, 0, 1, 3, 1, 3, 3, 1, 3, 2, 0, 0, 0, 0, 0], [3, 4, 0, 2, 0, 1, 0, 0, 2, 3, 3, 0, 0, 2, 2, 2, 2, 2, 2, 0, 0, 3, 3, 3, 3, 3, 1, 2, 3, 0, 0, 0, 0, 0], [4, 2, 0, 2, 2, 0, 4, 0, 0, 2, 0, 2, 0, 2, 1, 0, 0, 0, 0, 2, 0, 3, 4, 2, 2, 2, 2, 3, 3, 0, 2, 2, 0, 2], [2, 2, 2, 3, 0, 2, 0, 0, 5, 2, 0, 0, 2, 2, 2, 2, 2, 2, 2, 0, 0, 2, 2, 1, 2, 2, 2, 3, 0, 0, 0, 0, 0, 0], [2, 2, 1, 1, 0, 1, 0, 0, 1, 1, 0, 0, 2, 2, 2, 2, 2, 2, 2, 0, 0, 2, 2, 2, 2, 2, 1, 2, 0, 0, 0, 0, 0, 0], [1, 1, 0, 0, 0, 1, 0, 0, 1, 1, 2, 0, 0, 2, 2, 1, 1, 2, 2, 0, 0, 1, 3, 1, 3, 3, 1, 2, 1, 0, 0, 0, 0, 0], [2, 2, 0, 3, 0, 2, 0, 0, 1, 2, 1, 0, 0, 1, 1, 1, 1, 2, 2, 0, 0, 2, 2, 0, 2, 2, 2, 2, 2, 0, 0, 0, 0, 0], [2, 2, 0, 0, 0, 4, 0, 0, 2, 2, 2, 0, 0, 2, 2, 2, 2, 2, 2, 0, 0, 2, 2, 2, 2, 2, 4, 4, 2, 0, 0, 0, 0, 0], [2, 2, 0, 2, 0, 2, 0, 0, 0, 2, 0, 0, 1, 1, 1, 1, 1, 2, 2, 0, 0, 2, 2, 2, 2, 2, 2, 2, 2, 0, 0, 0, 0, 0], [2, 1, 0, 2, 6, 0, 2, 0, 0, 2, 0, 2, 0, 2, 2, 0, 0, 0, 0, 2, 0, 2, 2, 2, 0, 2, 2, 3, 3, 0, 1, 2, 0, 3], [2, 1, 2, 2, 0, 2, 2, 0, 2, 1, 0, 0, 1, 2, 3, 2, 2, 0, 0, 0, 2, 2, 0, 2, 0, 0, 0, 0, 2, 2, 2, 2, 0, 0], [4, 2, 0, 0, 2, 0, 4, 0, 0, 2, 0, 2, 0, 2, 1, 0, 0, 0, 0, 2, 0, 3, 4, 2, 2, 2, 2, 4, 1, 0, 1, 2, 0, 2], [2, 2, 2, 2, 0, 2, 2, 0, 2, 0, 0, 0, 0, 2, 2, 2, 2, 0, 0, 0, 2, 0, 2, 2, 2, 2, 0, 0, 2, 2, 2, 2, 0, 0], [2, 4, 2, 0, 0, 0, 2, 0, 0, 0, 2, 2, 6, 3, 3, 1, 0, 0, 0, 0, 0, 4, 0, 2, 0, 0, 3, 5, 4, 2, 1, 2, 2, 0], [3, 0, 0, 4, 2, 0, 1, 0, 0, 1, 0, 1, 0, 2, 2, 0, 0, 0, 0, 1, 0, 2, 3, 1, 1, 1, 1, 1, 1, 0, 0, 1, 0, 1], [4, 5, 2, 1, 0, 2, 0, 0, 1, 2, 0, 0, 2, 2, 2, 2, 2, 2, 0, 0, 0, 2, 2, 0, 2, 2, 2, 1, 0, 0, 0, 0, 0, 0], [2, 1, 0, 6, 0, 0, 1, 0, 0, 2, 0, 0, 0, 1, 1, 1, 2, 0, 0, 0, 0, 3, 3, 2, 3, 4, 3, 3, 0, 2, 1, 2, 0, 0], [0, 1, 0, 1, 0, 0, 0, 0, 1, 2, 0, 0, 0, 1, 1, 1, 0, 0, 1, 0, 0, 1, 2, 2, 2, 4, 2, 3, 3, 2, 1, 2, 0, 0], [1, 4, 1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 3, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 3, 1, 4, 1, 1, 2, 1, 0], [2, 5, 2, 0, 0, 0, 2, 0, 0, 0, 2, 2, 4, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 3, 2, 4, 2, 2, 2, 2, 0], [2, 2, 0, 0, 0, 2, 0, 0, 0, 2, 0, 0, 2, 2, 2, 2, 2, 2, 2, 0, 0, 2, 2, 2, 2, 2, 2, 2, 0, 0, 0, 0, 0, 0], [2, 2, 0, 1, 0, 2, 0, 0, 0, 2, 0, 0, 2, 3, 3, 2, 0, 2, 2, 0, 0, 2, 2, 0, 2, 2, 2, 2, 1, 0, 0, 0, 0, 0], [2, 3, 0, 1, 0, 0, 1, 0, 0, 2, 0, 0, 0, 1, 1, 2, 0, 0, 1, 0, 0, 2, 3, 0, 3, 4, 3, 4, 1, 2, 0, 2, 0, 0], [0, 0, 0, 0, 0, 2, 2, 1, 4, 2, 0, 1, 0, 2, 2, 0, 1, 0, 0, 0, 0, 1, 1, 1, 1, 0, 1, 2, 2, 2, 0, 0, 0, 2], [3, 3, 3, 4, 0, 0, 4, 0, 2, 0, 0, 0, 0, 2, 3, 2, 2, 0, 0, 0, 0, 0, 8, 4, 0, 0, 0, 1, 2, 3, 3, 3, 0, 2], [2, 2, 1, 0, 0, 0, 0, 0, 1, 2, 2, 1, 1, 1, 4, 0, 0, 3, 3, 0, 0, 2, 2, 2, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0], [2, 4, 1, 0, 0, 0, 0, 0, 2, 1, 2, 1, 1, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1, 2, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0], [2, 2, 1, 0, 0, 0, 0, 0, 2, 1, 3, 1, 1, 1, 1, 0, 0, 1, 3, 0, 0, 1, 1, 2, 0, 0, 1, 2, 0, 0, 0, 0, 0, 0], [2, 2, 1, 0, 0, 0, 0, 0, 3, 1, 2, 1, 1, 1, 1, 0, 0, 3, 1, 0, 0, 2, 2, 2, 0, 0, 1, 2, 0, 0, 0, 0, 0, 0], [2, 2, 0, 0, 0, 2, 0, 0, 1, 2, 0, 0, 2, 2, 2, 2, 2, 0, 0, 0, 0, 2, 2, 2, 2, 2, 2, 2, 0, 0, 0, 0, 0, 0], [0, 1, 0, 1, 0, 0, 0, 0, 0, 2, 0, 0, 0, 1, 1, 0, 0, 0, 1, 0, 0, 1, 2, 3, 2, 4, 2, 2, 2, 2, 1, 2, 0, 0], [0, 0, 0, 0, 0, 2, 1, 1, 0, 2, 0, 1, 0, 1, 1, 0, 1, 0, 0, 0, 0, 1, 2, 1, 1, 0, 1, 2, 2, 2, 0, 0, 0, 2], [1, 2, 1, 2, 0, 2, 2, 0, 2, 0, 0, 0, 0, 1, 1, 0, 2, 0, 0, 0, 2, 0, 0, 2, 0, 0, 1, 0, 2, 1, 1, 2, 0, 0], [0, 0, 2, 1, 0, 0, 0, 0, 0, 3, 2, 0, 0, 4, 4, 1, 1, 0, 0, 0, 0, 4, 4, 3, 1, 1, 4, 4, 2, 0, 0, 0, 0, 0], [2, 2, 0, 0, 0, 0, 0, 0, 2, 2, 3, 0, 0, 1, 1, 1, 1, 3, 3, 0, 0, 2, 4, 2, 4, 4, 0, 0, 0, 0, 0, 0, 0, 0], [2, 0, 0, 0, 0, 0, 1, 0, 2, 2, 2, 0, 0, 2, 2, 0, 2, 0, 0, 2, 0, 5, 2, 2, 0, 0, 3, 2, 2, 0, 0, 0, 0, 2], [0, 0, 2, 0, 0, 0, 0, 1, 0, 0, 0, 2, 0, 2, 2, 0, 0, 0, 0, 0, 0, 2, 2, 2, 2, 0, 2, 2, 2, 2, 2, 2, 2, 0], [0, 0, 2, 0, 0, 0, 0, 2, 0, 0, 0, 2, 0, 2, 2, 0, 0, 0, 0, 0, 0, 2, 2, 2, 2, 0, 2, 2, 2, 2, 2, 2, 2, 0], [0, 0, 0, 0, 0, 0, 2, 0, 1, 2, 0, 0, 0, 2, 2, 0, 2, 0, 0, 2, 0, 1, 2, 3, 0, 0, 1, 2, 1, 1, 2, 0, 0, 2], [0, 0, 2, 0, 0, 0, 0, 2, 0, 0, 0, 2, 0, 2, 2, 0, 0, 0, 0, 0, 0, 2, 2, 2, 2, 0, 2, 2, 2, 2, 2, 2, 2, 0], [2, 0, 1, 1, 0, 0, 0, 0, 1, 0, 0, 0, 1, 1, 1, 1, 1, 2, 2, 0, 0, 1, 1, 0, 1, 1, 0, 1, 0, 0, 0, 0, 0, 0], [2, 1, 2, 2, 0, 2, 2, 0, 2, 0, 0, 0, 0, 2, 2, 2, 2, 0, 0, 0, 2, 0, 0, 2, 0, 0, 0, 0, 0, 2, 2, 2, 0, 0], [0, 0, 2, 0, 0, 0, 0, 0, 0, 3, 1, 0, 0, 1, 1, 1, 1, 0, 0, 0, 0, 2, 4, 3, 1, 1, 3, 3, 1, 0, 0, 0, 0, 0], [2, 0, 2, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 2, 2, 2, 1, 2, 0, 0, 0, 2, 6, 0, 6, 4, 4, 3, 2, 0, 0, 0, 0, 0], [0, 0, 2, 0, 0, 0, 0, 2, 0, 0, 0, 2, 0, 2, 2, 0, 0, 0, 0, 0, 0, 2, 2, 0, 2, 0, 2, 2, 2, 2, 2, 2, 2, 0], [0, 0, 2, 0, 0, 0, 0, 2, 0, 0, 0, 2, 0, 2, 2, 0, 0, 0, 0, 0, 0, 2, 2, 0, 2, 0, 2, 2, 2, 2, 2, 2, 2, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 1, 0, 0, 1, 1, 0, 0, 0, 1, 0, 0, 1, 2, 0, 1, 1, 1, 1, 1, 0, 1, 0, 0, 2], [2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 0, 0, 2, 2, 2, 1, 2, 0, 0, 0, 2, 4, 0, 4, 2, 3, 2, 1, 0, 0, 0, 0, 0]]};
+
+const REGION_COLORS = {
+  "America":"#22b8b8","Oceania":"#a259d9","Asia":"#f0813a",
+  "Middle East":"#d4a017","Europe":"#5b8dee","Unknown":"#888"
+};
+
+const totalCultures = D.cultures.length;
+const getCultureName = cultureId => D.culture_names[cultureId] || cultureId;
+const getCultureRegion = cultureId => D.culture_regions[cultureId] || "Unknown";
+const getStarName = starId => D.star_labels[String(starId)] || `HIP ${starId}`;
+const getCultureCount = starId => D.star_culture_count[String(starId)] || 0;
+
+const xLabels = D.cultures.map(getCultureName);
+const yLabels = D.stars.map(starId => `${getStarName(starId)} (${getCultureCount(starId)})`);
+
+const separators = [];
+const regionRanges = {};
+D.cultures.forEach((cultureId, index) => {
+  const region = getCultureRegion(cultureId);
+  const previousRegion = index > 0 ? getCultureRegion(D.cultures[index - 1]) : null;
+  if (index > 0 && region !== previousRegion) separators.push(index - 0.5);
+  if (!regionRanges[region]) regionRanges[region] = { start: index, end: index };
+  else regionRanges[region].end = index;
+});
+
+const hoverGrid = D.matrix.map((row, starIndex) => {
+  const starId = D.stars[starIndex];
+  const starName = getStarName(starId);
+  const cultureCount = getCultureCount(starId);
+  return row.map((value, cultureIndex) => {
+    const cultureId = D.cultures[cultureIndex];
+    const cultureName = getCultureName(cultureId);
+    const region = getCultureRegion(cultureId);
+    if (value === 0) return `<b>${starName}</b><br>${cultureName} (${region})<br>Not recorded`;
+    return `<b>${starName}</b><br>Used by ${cultureCount}/${totalCultures} cultures<br>${cultureName} (${region})<br>Degree: <b>${value}</b> connections`;
+  });
+});
+
+const colorscale = [
+  [0.00, '#f8fafc'],
+  [0.01, '#e0f2fe'],
+  [0.15, '#7dd3fc'],
+  [0.35, '#0ea5e9'],
+  [0.60, '#0369a1'],
+  [1.00, '#0c2340'],
+];
+
+const trace = {
+  type:'heatmap',
+  z: D.matrix,
+  x: xLabels,
+  y: yLabels,
+  text: hoverGrid,
+  hovertemplate: '%{text}<extra></extra>',
+  colorscale: colorscale,
+  zmin:0, zmax:8,
+  colorbar:{
+    title:{ text:'Degree<br>(connections)', font:{ size:11, color:'#374151' }, side:'right' },
+    tickvals:[0,2,4,6,8],
+    ticktext:['0 (absent)','2','4','6','8+'],
+    tickfont:{ size:10, color:'#374151' },
+    bgcolor:'#fff', bordercolor:'#e2e8f0', borderwidth:1,
+    thickness:14, len:0.7, x:1.01
+  }
+};
+
+const regionLabelAnnotations = Object.entries(regionRanges).map(([region, range]) => ({
+  xref:'x', yref:'paper',
+  x:(range.start + range.end) / 2, y:-0.085,
+  text:`<b style="color:${REGION_COLORS[region] || REGION_COLORS.Unknown}">${region}</b>`,
+  showarrow:false,
+  font:{ size:11, color: REGION_COLORS[region] || REGION_COLORS.Unknown },
+  xanchor:'center', yanchor:'top'
+}));
+
+const shapes = separators.map(x => ({
+  type:'line', xref:'x', yref:'paper',
+  x0:x, x1:x, y0:0, y1:1,
+  line:{ color:'rgba(100,116,180,0.4)', width:1.5, dash:'dot' }
+}));
+
+const layout = {
+  height: Math.max(680, D.stars.length * 13 + 200),
+  paper_bgcolor:'#f8fafc',
+  plot_bgcolor:'#fff',
+  margin:{ l:120, r:80, t:20, b:160 },
+  xaxis:{
+    side:'bottom',
+    tickangle:-45,
+    tickfont:{ size:9.5, color:'#374151' },
+    gridcolor:'#f1f5f9',
+    showline:false,
+    fixedrange:false,
+  },
+  yaxis:{
+    autorange:'reversed',
+    tickfont:{ size:9.5, color:'#374151' },
+    gridcolor:'#f1f5f9',
+    showline:false,
+  },
+  annotations:[...regionLabelAnnotations],
+  shapes: shapes,
+  hoverlabel:{
+    bgcolor:'#1a1d2e', font:{ size:12, color:'#fff', family:'Inter,system-ui,sans-serif' },
+    bordercolor:'#1a1d2e', align:'left'
+  }
+};
+
+Plotly.newPlot('chart', [trace], layout, {
+  responsive:true, displayModeBar:true,
+  modeBarButtonsToRemove:['select2d','lasso2d'],
+  displaylogo:false
+});
+</script>
+</body>
+</html>

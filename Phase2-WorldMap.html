@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Geographic Distribution of Sky Cultures</title>
+<script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:'Inter',system-ui,sans-serif; background:#f8fafc; color:#1a1d2e; }
+  #header { padding:32px 40px 16px; }
+  #header h1 { font-size:24px; font-weight:700; letter-spacing:-0.3px; }
+  #header p  { font-size:13px; color:#64748b; margin-top:6px; max-width:700px; line-height:1.6; }
+  #chart { width:100%; height:calc(100vh - 160px); min-height:500px; }
+  #footer { padding:10px 40px 20px; font-size:11px; color:#94a3b8; }
+</style>
+</head>
+<body>
+<div id="header">
+  <h1>Act I &nbsp;·&nbsp; The World's Astronomers</h1>
+  <p>Every culture that named the night sky — positioned on Earth. <b>Bubble size</b> encodes the number of stars recorded;
+     <b>color</b> encodes world region. Lines connect the most astronomically similar culture pairs (top 4 neighbors, Dice ≥ 0.05).
+     Hover a bubble for details.</p>
+</div>
+<div id="chart"></div>
+<div id="footer">
+  Dice similarity lines: thicker / darker = more star overlap between two cultures. &nbsp;|&nbsp; Data: Stellarium Skycultures repository.
+</div>
+
+<script>
+const RAW = {"cultures": {"anutan": {"name": "Anutan", "lat": -11.6, "lon": 169.9, "stars": 55, "constellations": 11, "region": "Oceania", "classification": "ethnographic", "intro": "Anuta is a small island in the SE of Solomon Islands in Melanesia, inhabited by a culturally Polynesian society. As for most Oceanic seafarers, the stars are"}, "arabic_al-sufi": {"name": "Arabic (Al-Sufi)", "lat": 32.7, "lon": 51.7, "stars": 904, "constellations": 52, "region": "Middle East", "classification": "single", "intro": "This sky culture reflects _Book Of The Stars_ (Arabic:\u0643\u062a\u0627\u0628 \u0627\u0644\u0643\u0648\u0627\u0643\u0628), written by the astronomer: Al-\u1e62\u016bf\u012b in the 10th century. The book describes"}, "arabic_ancient": {"name": "Arabic (Ancient)", "lat": 25.0, "lon": 45.0, "stars": 531, "constellations": 116, "region": "Middle East", "classification": "traditional", "intro": "This Arabic sky culture contains the indigenous stars knowledge of the ancient Arabs living in the Arabian Peninsula prior to the Greek astronomy influence in"}, "arabic_arabian_peninsula": {"name": "Arabic (Arabian Peninsula)", "lat": 24.0, "lon": 46.0, "stars": 125, "constellations": 34, "region": "Middle East", "classification": "traditional", "intro": "The oral folk tradition of star names and asterisms in the Arabian Peninsula, mostly scattered in poetry and proverbs."}, "arabic_lunar_stations": {"name": "Arabic (Lunar Stations)", "lat": 26.0, "lon": 50.0, "stars": 197, "constellations": 51, "region": "Middle East", "classification": "traditional", "intro": "The Arabic lunar stations describes the 28 sky areas chosen in ancient Arabia to define the daily location of the moon during its monthly trip around the"}, "aztec": {"name": "Aztec", "lat": 19.4, "lon": -99.1, "stars": 42, "constellations": 5, "region": "America", "classification": "historical", "intro": "For ancient aztecs, the knowledge of the night skies and stars movement had great importance for their calendars and the measurement of both agricultural"}, "belarusian": {"name": "Belarusian", "lat": 53.9, "lon": 27.6, "stars": 114, "constellations": 20, "region": "Europe", "classification": "single", "intro": "Astronomy constellations found in Belarus, a country in Eastern Europe bordered by Russia to the northeast, Ukraine to the south, Poland to the west, and"}, "blackfoot": {"name": "Blackfoot", "lat": 48.7, "lon": -113.0, "stars": 35, "constellations": 4, "region": "America", "classification": "unknown", "intro": "The Blackfoot is an Algonquian-speaking tribe living in the northern Great Plains of North America."}, "boorong": {"name": "Boorong", "lat": -36.4, "lon": 141.5, "stars": 223, "constellations": 29, "region": "Oceania", "classification": "ethnographic", "intro": "The Boorong are indigenous Australians who were very much acquainted with the night sky. William Stanbridge wrote in 1857 that they \"Pride themselves upon"}, "bugis": {"name": "Bugis", "lat": -3.5, "lon": 119.0, "stars": 47, "constellations": 12, "region": "Asia", "classification": "unknown", "intro": "The Bugis are an ethnic group on the island of Sulawesi in Indonesia, with a strong seafaring and trading tradition. This sky culture has 12 constellation"}, "chinese": {"name": "Chinese", "lat": 35.0, "lon": 105.0, "stars": 1385, "constellations": 318, "region": "Asia", "classification": "traditional", "intro": "Chinese astronomy was developed independently and use its own system to connect the stars. The traditional Chinese Sky Culture has far-reaching implications in"}, "egyptian": {"name": "Egyptian", "lat": 26.0, "lon": 30.0, "stars": 250, "constellations": 28, "region": "Middle East", "classification": "historical", "intro": "The late Egyptian sky culture was influenced by Babylonian and Greco-Roman astronomy. Constellations are depicted on the famous astronomical ceiling from"}, "hawaiian_starlines": {"name": "Hawaiian", "lat": 20.8, "lon": -156.3, "stars": 84, "constellations": 13, "region": "Oceania", "classification": "traditional", "intro": "These are the star lines developed by Nainoa Thompson and used by the Polynesian Voyaging Society to navigate Polynesian sailing canoes using"}, "indian": {"name": "Indian", "lat": 20.0, "lon": 78.0, "stars": 75, "constellations": 28, "region": "Asia", "classification": "traditional", "intro": "Indian astronomy has a long history stretching from pre-historic to modern times. Some of the earliest roots of Indian astronomy can be dated to the"}, "inuit": {"name": "Inuit", "lat": 63.0, "lon": -85.0, "stars": 38, "constellations": 11, "region": "America", "classification": "ethnographic", "intro": "The Inuit are the indigenous peoples in the arctic areas of America, i.e. central and northeast Canada and Greenland. Their culture is part of the"}, "japanese_moon_stations": {"name": "Japanese", "lat": 37.5, "lon": 137.0, "stars": 134, "constellations": 28, "region": "Asia", "classification": "historical", "intro": "The Japanese astronomy adopted the Chinese concepts and constellations, i.e. the asterisms as well as the division of the path of the Moon into 28"}, "korean": {"name": "Korean", "lat": 37.0, "lon": 127.0, "stars": 1204, "constellations": 271, "region": "Asia", "classification": "traditional", "intro": "The Chinese, Korean, and Japanese constellations have the same origin and look very similar in shape. They are represented respectively in the Dun Huang"}, "lokono": {"name": "Lokono", "lat": 6.0, "lon": -57.0, "stars": 126, "constellations": 11, "region": "America", "classification": "ethnographic", "intro": "The Lokono, also known as Arawak, are an indigenous people of the Guianas, whose territory stretches along the coast of the Atlantic Ocean, from"}, "macedonian": {"name": "Macedonian", "lat": 41.6, "lon": 21.7, "stars": 74, "constellations": 19, "region": "Europe", "classification": "traditional", "intro": "This sky culture has been created based on the _Sky map of Macedonian people_ reconstructed from the descriptions of constellations known to elderly"}, "mandar": {"name": "Mandar", "lat": -3.0, "lon": 119.0, "stars": 51, "constellations": 6, "region": "Asia", "classification": "unknown", "intro": "The Mandar are an ethnic group on the island of Sulawesi in Indonesia, with a strong seafaring and trading tradition. The sailors used stars and asterisms to"}, "maori": {"name": "M\u0101ori", "lat": -41.0, "lon": 174.0, "stars": 24, "constellations": 6, "region": "Oceania", "classification": "traditional", "intro": "The Maori (New Zealand) night sky is similar to the Polynesian night sky, but differs enough to warrant its own sky culture. Maritime themes are central to"}, "mongolian": {"name": "Mongolian", "lat": 46.0, "lon": 105.0, "stars": 24, "constellations": 4, "region": "Asia", "classification": "ethnographic", "intro": "Mongolian are nomads living on a large territory of central Asia. Their culture is influenced by the Far Eastern (Chinese) and the Near Eastern (Persian,"}, "navajo": {"name": "Navajo", "lat": 36.0, "lon": -108.0, "stars": 112, "constellations": 8, "region": "America", "classification": "ethnographic", "intro": "The Navajo are the largest Native American tribe in the United States; the Navajo Nation extends across northeastern Arizona, southeastern Utah, and"}, "norse": {"name": "Norse", "lat": 60.0, "lon": 15.0, "stars": 35, "constellations": 6, "region": "Europe", "classification": "incomplete", "intro": "The norse culture is considered as originally North Germanic. The pre-Christian Scandinavian folklore with Odin as main god was transformed into a Christian"}, "northern_andes": {"name": "Northern Andes", "lat": 0.0, "lon": -78.0, "stars": 76, "constellations": 5, "region": "America", "classification": "traditional", "intro": "The Northern Andes in the South American subcontinent provide a human culture with strong relations to the surrounding nature: They observed the sky through"}, "romanian": {"name": "Romanian", "lat": 45.9, "lon": 24.9, "stars": 354, "constellations": 39, "region": "Europe", "classification": "traditional", "intro": "Romania is a land in southeast Europe. Romanian popular stellar mythology is a mixture of several historical epochs from pre-Christian to modern."}, "ruelle": {"name": "Ruelle", "lat": 48.8, "lon": 2.3, "stars": 585, "constellations": 70, "region": "Europe", "classification": "unknown", "intro": "_Alexandre Ruelle_ was an astronomy professor at the Paris Observatory. In 1786, he drew a star chart for the general public (in the service of"}, "sami": {"name": "S\u00e1mi", "lat": 68.0, "lon": 25.0, "stars": 33, "constellations": 10, "region": "Europe", "classification": "traditional", "intro": "The Sami people are considered to be the native population of northern Norway, Sweden, Finland and West Russia (the Kola Peninsula)."}, "sardinian": {"name": "Sardinian", "lat": 40.0, "lon": 9.0, "stars": 69, "constellations": 11, "region": "Europe", "classification": "traditional", "intro": "Sardinia is one of the two big islands west of Italy in the Mediterranian Sea and south of the French island of Corsica."}, "siberian": {"name": "Siberian", "lat": 60.0, "lon": 100.0, "stars": 20, "constellations": 3, "region": "Asia", "classification": "ethnographic", "intro": "Siberia is the Asian part of Russia, i.e. the northern third of the Asian continent. As it belongs to Russia, the modern constellations are used there"}, "tongan": {"name": "Tongan", "lat": -20.0, "lon": -175.0, "stars": 43, "constellations": 11, "region": "Oceania", "classification": "ethnographic", "intro": "As in all Polynesian star lore, Tongan sky culture descends from the practical application of nautical navigation."}, "tukano": {"name": "Tukano", "lat": 1.0, "lon": -70.0, "stars": 186, "constellations": 11, "region": "America", "classification": "ethnographic", "intro": "Tukano is the common name for a group of indigenous tribes who live around the northwestern region of Brazil, near Colombia and Venezuela. The group shown in"}, "tupi": {"name": "Tup\u00ed", "lat": -10.0, "lon": -52.0, "stars": 139, "constellations": 7, "region": "America", "classification": "ethnographic", "intro": "Tupi-Guarani is a name given to a family of languages spoken by the indigenous peoples of Brazil and other South American countries."}, "western": {"name": "Western", "lat": 48.0, "lon": 10.0, "stars": 691, "constellations": 88, "region": "Europe", "classification": "single", "intro": "The Western sky culture is used internationally by modern astronomers, and is the official scheme of The International Astronomical Union. It has historical"}}, "connections": [{"from": "anutan", "to": "mandar", "sim": 0.3774}, {"from": "anutan", "to": "bugis", "sim": 0.3725}, {"from": "anutan", "to": "maori", "sim": 0.3291}, {"from": "anutan", "to": "hawaiian_starlines", "sim": 0.3022}, {"from": "arabic_al-sufi", "to": "korean", "sim": 0.6271}, {"from": "arabic_al-sufi", "to": "chinese", "sim": 0.6099}, {"from": "arabic_al-sufi", "to": "western", "sim": 0.5818}, {"from": "arabic_al-sufi", "to": "ruelle", "sim": 0.5655}, {"from": "arabic_ancient", "to": "ruelle", "sim": 0.543}, {"from": "arabic_ancient", "to": "arabic_lunar_stations", "sim": 0.5412}, {"from": "arabic_ancient", "to": "western", "sim": 0.5172}, {"from": "arabic_ancient", "to": "arabic_al-sufi", "sim": 0.5157}, {"from": "arabic_arabian_peninsula", "to": "arabic_lunar_stations", "sim": 0.7143}, {"from": "arabic_arabian_peninsula", "to": "japanese_moon_stations", "sim": 0.4865}, {"from": "arabic_arabian_peninsula", "to": "hawaiian_starlines", "sim": 0.4689}, {"from": "arabic_arabian_peninsula", "to": "arabic_ancient", "sim": 0.375}, {"from": "arabic_lunar_stations", "to": "japanese_moon_stations", "sim": 0.4048}, {"from": "arabic_lunar_stations", "to": "romanian", "sim": 0.3521}, {"from": "aztec", "to": "maori", "sim": 0.3636}, {"from": "aztec", "to": "bugis", "sim": 0.3371}, {"from": "aztec", "to": "hawaiian_starlines", "sim": 0.3333}, {"from": "aztec", "to": "siberian", "sim": 0.3226}, {"from": "belarusian", "to": "sardinian", "sim": 0.4372}, {"from": "belarusian", "to": "macedonian", "sim": 0.4149}, {"from": "belarusian", "to": "norse", "sim": 0.4027}, {"from": "belarusian", "to": "romanian", "sim": 0.3889}, {"from": "blackfoot", "to": "norse", "sim": 0.3714}, {"from": "blackfoot", "to": "sami", "sim": 0.2647}, {"from": "blackfoot", "to": "siberian", "sim": 0.2545}, {"from": "blackfoot", "to": "sardinian", "sim": 0.25}, {"from": "boorong", "to": "tukano", "sim": 0.2298}, {"from": "boorong", "to": "egyptian", "sim": 0.2156}, {"from": "boorong", "to": "indian", "sim": 0.2013}, {"from": "boorong", "to": "lokono", "sim": 0.1891}, {"from": "bugis", "to": "mandar", "sim": 0.6531}, {"from": "bugis", "to": "hawaiian_starlines", "sim": 0.5344}, {"from": "bugis", "to": "maori", "sim": 0.4225}, {"from": "chinese", "to": "korean", "sim": 0.6342}, {"from": "chinese", "to": "western", "sim": 0.5318}, {"from": "chinese", "to": "ruelle", "sim": 0.4995}, {"from": "egyptian", "to": "romanian", "sim": 0.4205}, {"from": "egyptian", "to": "ruelle", "sim": 0.412}, {"from": "egyptian", "to": "western", "sim": 0.4102}, {"from": "egyptian", "to": "arabic_ancient", "sim": 0.3611}, {"from": "hawaiian_starlines", "to": "sardinian", "sim": 0.4706}, {"from": "hawaiian_starlines", "to": "sami", "sim": 0.4274}, {"from": "indian", "to": "japanese_moon_stations", "sim": 0.4785}, {"from": "indian", "to": "hawaiian_starlines", "sim": 0.3899}, {"from": "indian", "to": "arabic_arabian_peninsula", "sim": 0.37}, {"from": "indian", "to": "aztec", "sim": 0.3077}, {"from": "inuit", "to": "sami", "sim": 0.6197}, {"from": "inuit", "to": "sardinian", "sim": 0.5421}, {"from": "inuit", "to": "siberian", "sim": 0.5172}, {"from": "inuit", "to": "norse", "sim": 0.4658}, {"from": "japanese_moon_stations", "to": "navajo", "sim": 0.2764}, {"from": "korean", "to": "western", "sim": 0.5235}, {"from": "korean", "to": "ruelle", "sim": 0.521}, {"from": "lokono", "to": "tukano", "sim": 0.359}, {"from": "lokono", "to": "sardinian", "sim": 0.2667}, {"from": "lokono", "to": "mandar", "sim": 0.2486}, {"from": "lokono", "to": "blackfoot", "sim": 0.2484}, {"from": "macedonian", "to": "sardinian", "sim": 0.5874}, {"from": "macedonian", "to": "inuit", "sim": 0.4464}, {"from": "macedonian", "to": "norse", "sim": 0.4037}, {"from": "mandar", "to": "maori", "sim": 0.4267}, {"from": "mandar", "to": "hawaiian_starlines", "sim": 0.4148}, {"from": "maori", "to": "tongan", "sim": 0.3881}, {"from": "mongolian", "to": "sami", "sim": 0.4912}, {"from": "mongolian", "to": "inuit", "sim": 0.4516}, {"from": "mongolian", "to": "sardinian", "sim": 0.3871}, {"from": "mongolian", "to": "hawaiian_starlines", "sim": 0.3519}, {"from": "navajo", "to": "hawaiian_starlines", "sim": 0.3367}, {"from": "navajo", "to": "bugis", "sim": 0.3019}, {"from": "navajo", "to": "arabic_arabian_peninsula", "sim": 0.2954}, {"from": "navajo", "to": "mandar", "sim": 0.2945}, {"from": "norse", "to": "sardinian", "sim": 0.5192}, {"from": "norse", "to": "sami", "sim": 0.4118}, {"from": "northern_andes", "to": "inuit", "sim": 0.1053}, {"from": "northern_andes", "to": "mongolian", "sim": 0.1}, {"from": "northern_andes", "to": "tupi", "sim": 0.093}, {"from": "northern_andes", "to": "sami", "sim": 0.0917}, {"from": "romanian", "to": "western", "sim": 0.5167}, {"from": "romanian", "to": "ruelle", "sim": 0.5112}, {"from": "romanian", "to": "arabic_ancient", "sim": 0.4904}, {"from": "romanian", "to": "arabic_al-sufi", "sim": 0.4642}, {"from": "ruelle", "to": "western", "sim": 0.6834}, {"from": "sami", "to": "sardinian", "sim": 0.4902}, {"from": "siberian", "to": "sami", "sim": 0.3774}, {"from": "siberian", "to": "norse", "sim": 0.3636}, {"from": "siberian", "to": "sardinian", "sim": 0.3371}, {"from": "tongan", "to": "norse", "sim": 0.359}, {"from": "tongan", "to": "sardinian", "sim": 0.3571}, {"from": "tongan", "to": "inuit", "sim": 0.3457}, {"from": "tukano", "to": "mandar", "sim": 0.2869}, {"from": "tukano", "to": "hawaiian_starlines", "sim": 0.2741}, {"from": "tukano", "to": "arabic_arabian_peninsula", "sim": 0.2637}, {"from": "tupi", "to": "mandar", "sim": 0.2737}, {"from": "tupi", "to": "hawaiian_starlines", "sim": 0.2691}, {"from": "tupi", "to": "bugis", "sim": 0.2688}, {"from": "tupi", "to": "tukano", "sim": 0.2462}]};
+
+const REGION_COLORS = {
+  "Europe":"#5b8dee",
+  "Asia":"#f0813a",
+  "America":"#22b8b8",
+  "Oceania":"#a259d9",
+  "Middle East":"#d4a017",
+  "Unknown":"#888"
+};
+
+const CLASS_LABELS = {
+  traditional: "Traditional",
+  ethnographic: "Ethnographic",
+  historical: "Historical",
+  single: "Single-Author",
+  incomplete: "Incomplete",
+  unknown: "Unknown",
+  "N/A": "Unknown"
+};
+
+const REGION_ORDER = ["America", "Oceania", "Middle East", "Asia", "Europe"];
+const cultureEntries = Object.entries(RAW.cultures);
+const maxStars = Math.max(...cultureEntries.map(([, culture]) => culture.stars));
+const culturesByRegion = cultureEntries.reduce((acc, [id, culture]) => {
+  const region = culture.region || "Unknown";
+  if (!acc[region]) acc[region] = [];
+  acc[region].push({ id, ...culture, typeLabel: CLASS_LABELS[culture.classification] || "Unknown" });
+  return acc;
+}, {});
+
+const lineTraces = RAW.connections
+  .map(({ from, to, sim }) => {
+    const source = RAW.cultures[from];
+    const target = RAW.cultures[to];
+    if (!source || !target) return null;
+    const opacity = 0.08 + sim * 0.55;
+    const width = 0.8 + sim * 3.5;
+    return {
+      type: "scattergeo",
+      mode: "lines",
+      lat: [source.lat, target.lat, null],
+      lon: [source.lon, target.lon, null],
+      line: { color: `rgba(100,116,180,${opacity.toFixed(2)})`, width },
+      hoverinfo: "skip",
+      showlegend: false
+    };
+  })
+  .filter(Boolean);
+
+const bubbleTraces = REGION_ORDER
+  .filter(region => (culturesByRegion[region] || []).length > 0)
+  .map(region => {
+    const cultures = culturesByRegion[region];
+    return {
+      type: "scattergeo",
+      mode: "markers",
+      name: region,
+      lat: cultures.map(culture => culture.lat),
+      lon: cultures.map(culture => culture.lon),
+      marker: {
+        size: cultures.map(culture => Math.max(12, Math.sqrt(culture.stars / maxStars) * 60)),
+        color: REGION_COLORS[region] || REGION_COLORS.Unknown,
+        opacity: 0.82,
+        line: { color: "rgba(255,255,255,0.7)", width: 1.5 }
+      },
+      customdata: cultures,
+      hovertemplate:
+        "<b>%{customdata.name}</b><br>" +
+        "Region: %{customdata.region}<br>" +
+        "Stars recorded: <b>%{customdata.stars}</b><br>" +
+        "Constellations: %{customdata.constellations}<br>" +
+        "Type: %{customdata.typeLabel}<br><br>" +
+        "<i>%{customdata.intro}</i>" +
+        "<extra></extra>"
+    };
+  });
+
+const layout = {
+  geo:{
+    projection:{ type:'natural earth' },
+    showland:true, landcolor:'#e8edf5',
+    showocean:true, oceancolor:'#dbe8f5',
+    showcoastlines:true, coastlinecolor:'#b0bcd4', coastlinewidth:0.5,
+    showframe:false,
+    bgcolor:'#f0f4fa',
+    lataxis:{ range:[-60,80] },
+  },
+  paper_bgcolor:'#f8fafc',
+  plot_bgcolor:'#f8fafc',
+  margin:{ t:10, b:10, l:10, r:10 },
+  legend:{
+    x:0.01, y:0.05,
+    bgcolor:'rgba(255,255,255,0.9)',
+    bordercolor:'#e2e8f0', borderwidth:1,
+    font:{ size:12, color:'#374151' },
+    title:{ text:'Region', font:{ size:12, color:'#374151' } }
+  },
+  hoverlabel:{
+    bgcolor:'#1a1d2e', font:{ size:12, color:'#fff', family:'Inter,system-ui,sans-serif' },
+    bordercolor:'#1a1d2e', align:'left'
+  }
+};
+
+Plotly.newPlot('chart', [...lineTraces, ...bubbleTraces], layout, {
+  responsive:true, displayModeBar:true,
+  modeBarButtonsToRemove:['select2d','lasso2d','autoScale2d'],
+  displaylogo:false
+});
+</script>
+</body>
+</html>

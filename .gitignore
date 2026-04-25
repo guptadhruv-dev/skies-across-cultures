@@ -1,0 +1,8 @@
+HYG-Database/
+stellarium-skycultures/
+constellation-lines/
+
+__pycache__/
+.ipynb_checkpoints/
+.DS_Store
+.venv/

@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Skies Across Cultures — Whole Sky Overlay</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: #06090f;
+    color: #c8d8f0;
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    overflow: hidden;
+  }
+
+  #header {
+    padding: 10px 20px 6px;
+    border-bottom: 1px solid #1a2a40;
+    flex-shrink: 0;
+    display: flex;
+    align-items: baseline;
+    gap: 16px;
+  }
+
+  #header h1 { font-size: 15px; font-weight: 600; color: #e0eeff; letter-spacing: 0.04em; }
+  #header p  { font-size: 12px; color: #5a7a9a; }
+
+  #main { display: flex; flex: 1; overflow: hidden; }
+
+  #sidebar {
+    width: 230px;
+    flex-shrink: 0;
+    background: #080d16;
+    border-right: 1px solid #1a2a40;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  #sidebar-top {
+    padding: 8px 12px 5px;
+    border-bottom: 1px solid #1a2a40;
+    flex-shrink: 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  #sidebar-top span { font-size: 10px; text-transform: uppercase; letter-spacing: 0.1em; color: #4a6a8a; }
+
+  #presets {
+    padding: 6px 10px;
+    border-bottom: 1px solid #1a2a40;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+
+  #presets-label {
+    font-size: 9px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #3a5a7a;
+    margin-bottom: 1px;
+  }
+
+  .preset-btn {
+    background: #0a1828;
+    border: 1px solid #1e3550;
+    color: #6a9aba;
+    font-size: 10px;
+    padding: 4px 8px;
+    cursor: pointer;
+    border-radius: 3px;
+    text-align: left;
+    transition: background 0.1s, color 0.1s;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .preset-btn:hover { background: #152535; color: #b0d0e8; }
+  .preset-btn.active-preset { border-color: #3a6080; color: #c0d8f0; background: #101e30; }
+
+  .top-btn {
+    background: none;
+    border: 1px solid #2a4060;
+    color: #6a9aba;
+    font-size: 10px;
+    padding: 2px 6px;
+    cursor: pointer;
+    border-radius: 3px;
+  }
+
+  .top-btn:hover { background: #1a2a40; }
+
+  #culture-search {
+    padding: 6px 10px;
+    background: #0c1420;
+    border: none;
+    border-bottom: 1px solid #1a2a40;
+    color: #c8d8f0;
+    font-size: 12px;
+    width: 100%;
+    outline: none;
+  }
+
+  #culture-search::placeholder { color: #3a5a7a; }
+
+  #culture-list { flex: 1; overflow-y: auto; padding: 3px 0; }
+  #culture-list::-webkit-scrollbar { width: 3px; }
+  #culture-list::-webkit-scrollbar-thumb { background: #1a3050; }
+
+  .culture-item {
+    display: flex;
+    align-items: center;
+    padding: 4px 10px;
+    cursor: pointer;
+    gap: 7px;
+    transition: background 0.1s;
+  }
+
+  .culture-item:hover { background: #0f1e30; }
+
+  .culture-swatch {
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+    flex-shrink: 0;
+    opacity: 0.25;
+    transition: opacity 0.15s;
+  }
+
+  .culture-item.active .culture-swatch { opacity: 1; }
+
+  .culture-label {
+    font-size: 11px;
+    color: #5a8090;
+    transition: color 0.15s;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    flex: 1;
+  }
+
+  .culture-item.active .culture-label { color: #c0d8f0; }
+
+  .culture-badge {
+    font-size: 9px;
+    color: #2a4a60;
+    flex-shrink: 0;
+  }
+
+  .culture-item.active .culture-badge { color: #4a7a9a; }
+
+  #canvas-wrap { flex: 1; position: relative; overflow: hidden; }
+
+  #skyCanvas { display: block; width: 100%; height: 100%; cursor: grab; }
+  #skyCanvas.dragging { cursor: grabbing; }
+
+  #tooltip {
+    position: absolute;
+    background: rgba(5, 12, 25, 0.96);
+    border: 1px solid #2a4060;
+    border-radius: 5px;
+    padding: 8px 12px;
+    font-size: 11px;
+    pointer-events: none;
+    display: none;
+    max-width: 220px;
+    z-index: 100;
+    line-height: 1.5;
+  }
+
+  #tooltip .tt-culture { font-size: 10px; color: #5a8ab0; margin-bottom: 2px; }
+  #tooltip .tt-name    { font-size: 13px; font-weight: 600; color: #e0eeff; margin-bottom: 3px; }
+  #tooltip .tt-sem     { color: #8ab0c8; }
+  #tooltip .tt-meta    { margin-top: 5px; padding-top: 4px; border-top: 1px solid #1a3050; color: #7090a8; font-size: 10px; line-height: 1.6; }
+  #tooltip .tt-meta span { color: #9ab8cc; }
+  #tooltip .tt-shared  { margin-top: 5px; padding-top: 4px; border-top: 1px solid #1a3050; color: #ffd080; font-size: 10px; }
+
+  #toolbar {
+    position: absolute;
+    top: 10px;
+    right: 12px;
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+
+  .tb-select, .tb-btn {
+    background: rgba(8, 18, 35, 0.9);
+    border: 1px solid #2a4060;
+    color: #6a9aba;
+    font-size: 11px;
+    padding: 4px 9px;
+    cursor: pointer;
+    border-radius: 4px;
+    outline: none;
+  }
+
+  .tb-select:hover, .tb-btn:hover { background: #1a3050; color: #c0d8f0; }
+
+  #zoom-controls {
+    position: absolute;
+    bottom: 14px;
+    right: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .zoom-btn {
+    background: rgba(8, 18, 35, 0.9);
+    border: 1px solid #2a4060;
+    color: #6a9aba;
+    width: 28px;
+    height: 28px;
+    font-size: 16px;
+    cursor: pointer;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .zoom-btn:hover { background: #1a3050; color: #c0d8f0; }
+
+  #shared-legend {
+    position: absolute;
+    bottom: 14px;
+    left: 12px;
+    background: rgba(5, 10, 20, 0.88);
+    border: 1px solid #1a2a40;
+    border-radius: 5px;
+    padding: 7px 11px;
+    font-size: 10px;
+    color: #5a7a9a;
+    line-height: 1.7;
+  }
+
+  #shared-legend .leg-shared { color: #ffd080; }
+  #shared-legend .leg-note   { color: #3a5a7a; margin-top: 3px; font-style: italic; }
+
+  #blurb {
+    position: absolute;
+    bottom: 90px;
+    left: 12px;
+    background: rgba(5, 10, 20, 0.82);
+    border: 1px solid #1a2a40;
+    border-radius: 5px;
+    padding: 8px 11px;
+    font-size: 10px;
+    color: #4a6a80;
+    max-width: 240px;
+    line-height: 1.6;
+    display: none;
+  }
+
+  #loading {
+    position: absolute;
+    inset: 0;
+    background: #06090f;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 12px;
+    z-index: 200;
+  }
+
+  #loading p { color: #4a7a9a; font-size: 13px; }
+
+  .spinner {
+    width: 30px; height: 30px;
+    border: 2px solid #1a3050;
+    border-top-color: #4a9ad0;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+
+<div id="header">
+  <h1>Skies Across Cultures — Whole Sky Overlay</h1>
+  <p>Select cultures to overlay their constellations. Shared stars glow gold.</p>
+</div>
+
+<div id="main">
+  <div id="sidebar">
+    <div id="sidebar-top">
+      <span>Cultures</span>
+      <div style="display:flex;gap:4px">
+        <button class="top-btn" id="btn-all">All</button>
+        <button class="top-btn" id="btn-none">None</button>
+      </div>
+    </div>
+
+    <div id="presets">
+      <div id="presets-label">Presets</div>
+      <button class="preset-btn" data-preset="default">Western · Chinese · Navajo</button>
+      <button class="preset-btn" data-preset="scorpius">Huave · Western — Scorpius</button>
+      <button class="preset-btn" data-preset="orion">IAU (Bucur) · Western — Orion</button>
+    </div>
+    <input id="culture-search" type="text" placeholder="Search…">
+    <div id="culture-list"></div>
+  </div>
+
+  <div id="canvas-wrap">
+    <div id="loading">
+      <div class="spinner"></div>
+      <p id="loading-msg">Loading sky data…</p>
+    </div>
+
+    <canvas id="skyCanvas"></canvas>
+
+    <div id="tooltip">
+      <div class="tt-culture" id="tt-culture"></div>
+      <div class="tt-name"    id="tt-name"></div>
+      <div class="tt-sem"     id="tt-sem"></div>
+      <div class="tt-meta"    id="tt-meta"></div>
+      <div class="tt-shared"  id="tt-shared" style="display:none"></div>
+    </div>
+
+    <div id="toolbar">
+      <button class="tb-btn"    id="btn-stars">Stars: On</button>
+      <select class="tb-select" id="proj-select">
+        <option value="equirect">Equirectangular</option>
+        <option value="aitoff">Aitoff</option>
+      </select>
+    </div>
+
+    <div id="zoom-controls">
+      <button class="zoom-btn" id="btn-zi">+</button>
+      <button class="zoom-btn" id="btn-zo">−</button>
+      <button class="zoom-btn" id="btn-reset" title="Reset">⌂</button>
+    </div>
+
+    <div id="shared-legend">
+      <div>● HYG HIP stars to mag 6.5</div>
+      <div class="leg-shared">✦ Shared star (2+ selected cultures)</div>
+      <div>― Constellation line</div>
+      <div class="leg-note">✦ = Bucur scholarly dataset</div>
+      <div style="margin-top:5px">
+        <button id="btn-blurb" style="background:none;border:1px solid #1e3a50;color:#3a6a80;font-size:9px;padding:2px 6px;cursor:pointer;border-radius:3px;">About this viz</button>
+      </div>
+    </div>
+
+    <div id="blurb">
+      This visualization plots HYG HIP stars to magnitude 6.5 at their true
+      sky position (RA/Dec). Cultural constellation lines from any combination
+      of traditions are overlaid on the same fixed star field — separating the
+      sky as observed from the sky as interpreted. Stars used by two or more
+      selected cultures glow gold, making shared astronomical anchors
+      immediately visible across traditions.
+    </div>
+  </div>
+</div>
+
+<script>
+const DATA_PATH = "./data/sky_data.json";
+
+const PALETTE = [
+  "#4fc3f7","#f06292","#aed581","#ffb74d","#ce93d8",
+  "#80cbc4","#ff8a65","#90caf9","#ffe082","#a5d6a7",
+  "#f48fb1","#b0bec5","#80deea","#dce775","#ef9a9a",
+  "#c5e1a5","#bcaaa4","#b39ddb","#81d4fa","#ffab91",
+  "#cfaff7","#80cbc4","#ffcc80","#4dd0e1","#aab6fb",
+  "#ff8f00","#c2185b","#00838f","#6a1b9a","#1565c0",
+];
+
+let skyData       = null;
+let activeCultures = new Set(["western", "chinese", "navajo"]);
+let allKeys        = [];
+let colorMap       = {};
+let canvas, ctx;
+let showStars  = true;
+let projection = "equirect";
+let transform  = { ox: 0, oy: 0, scale: 1 };
+let drag       = null;
+let hoveredConst  = null;
+
+let cachedStarPositions = [];
+let cachedEdgeData      = {};
+let sharedStarHips      = new Set();
+
+
+function projectRaDecRaw(ra, dec) {
+  const W = canvas.width;
+  const H = canvas.height;
+  const center = 12;
+
+  if (projection === "equirect") {
+    let dRA = ra - center;
+    if (dRA < -12) dRA += 24;
+    if (dRA >  12) dRA -= 24;
+    return { x: W / 2 - (dRA / 12) * (W / 2), y: H / 2 - (dec / 90) * (H / 2) };
+  }
+
+  let lambda = ((ra - center) / 12) * Math.PI;
+  if (lambda < -Math.PI) lambda += 2 * Math.PI;
+  if (lambda >  Math.PI) lambda -= 2 * Math.PI;
+  const phi   = (dec / 90) * (Math.PI / 2);
+  const alpha = Math.acos(Math.cos(phi) * Math.cos(lambda / 2));
+  const sinc  = alpha === 0 ? 1 : Math.sin(alpha) / alpha;
+  return {
+    x: W / 2 + (2 * Math.cos(phi) * Math.sin(lambda / 2) / sinc) * (W / 4),
+    y: H / 2 -  (Math.sin(phi) / sinc) * (H / 2),
+  };
+}
+
+function toScreen(raw) {
+  return { x: raw.x * transform.scale + transform.ox, y: raw.y * transform.scale + transform.oy };
+}
+
+
+const PRESETS = {
+  default: {
+    cultures: ["western", "chinese", "navajo"],
+    label: "Western · Chinese · Navajo",
+    center: null,
+  },
+  scorpius: {
+    cultures: ["western", "doinab_Huave"],
+    label: "Huave · Western — Scorpius",
+    center: { ra: 16.5, dec: -26, zoom: 4.5 },
+  },
+  orion: {
+    cultures: ["western", "doinab_IAU"],
+    label: "IAU (Bucur) · Western — Orion",
+    center: { ra: 5.5, dec: 2, zoom: 4.5 },
+  },
+};
+
+function applyPreset(presetKey) {
+  const preset = PRESETS[presetKey];
+  if (!preset) return;
+
+  activeCultures.clear();
+  for (const key of preset.cultures) {
+    if (skyData.cultures[key]) activeCultures.add(key);
+  }
+
+  if (preset.center) {
+    const targetRaw = projectRaDecRaw(preset.center.ra, preset.center.dec);
+    const newScale  = preset.center.zoom;
+    transform.scale = newScale;
+    transform.ox    = canvas.width  / 2 - targetRaw.x * newScale;
+    transform.oy    = canvas.height / 2 - targetRaw.y * newScale;
+  } else {
+    transform = { ox: 0, oy: 0, scale: 1 };
+  }
+
+  rebuildAll();
+  buildCultureList(document.getElementById("culture-search").value);
+  render();
+
+  document.querySelectorAll(".preset-btn").forEach(btn => {
+    btn.classList.toggle("active-preset", btn.dataset.preset === presetKey);
+  });
+}
+
+
+function buildSharedStarSet() {
+  const starCultureCount = new Map();
+  for (const key of activeCultures) {
+    const culture = skyData.cultures[key];
+    if (!culture) continue;
+    for (const hipStr of Object.keys(culture.stars)) {
+      starCultureCount.set(hipStr, (starCultureCount.get(hipStr) || 0) + 1);
+    }
+  }
+  sharedStarHips = new Set(
+    [...starCultureCount.entries()]
+      .filter(([, count]) => count >= 2)
+      .map(([hipStr]) => hipStr)
+  );
+}
+
+function buildStarPositions() {
+  cachedStarPositions = (skyData.backgroundStars || [])
+    .map(s => ({ ...s, hipStr: String(s.hip), raw: projectRaDecRaw(s.ra, s.dec) }));
+}
+
+function buildEdgeData() {
+  cachedEdgeData = {};
+  for (const key of allKeys) {
+    const culture = skyData.cultures[key];
+    const segments = [];
+
+    for (const con of culture.constellations) {
+      for (const edge of con.edges) {
+        const starA = culture.stars[String(edge[0])];
+        const starB = culture.stars[String(edge[1])];
+        if (!starA || !starB) continue;
+
+        const rawA = projectRaDecRaw(starA.ra, starA.dec);
+        const rawB = projectRaDecRaw(starB.ra, starB.dec);
+        if (Math.abs(rawA.x - rawB.x) > canvas.width * 0.4) continue;
+
+        segments.push({
+          ax: rawA.x, ay: rawA.y,
+          bx: rawB.x, by: rawB.y,
+          constName: con.name,
+          semantics: con.semantics || [],
+        });
+      }
+    }
+
+    cachedEdgeData[key] = segments;
+  }
+}
+
+function rebuildAll() {
+  buildStarPositions();
+  buildEdgeData();
+  buildSharedStarSet();
+}
+
+
+function drawGrid() {
+  ctx.strokeStyle = "rgba(25,55,90,0.3)";
+  ctx.lineWidth   = 0.5;
+
+  for (let ra = 0; ra <= 24; ra += 2) {
+    ctx.beginPath();
+    let first = true;
+    for (let dec = -90; dec <= 90; dec += 3) {
+      const pt = toScreen(projectRaDecRaw(ra, dec));
+      if (first) { ctx.moveTo(pt.x, pt.y); first = false; }
+      else ctx.lineTo(pt.x, pt.y);
+    }
+    ctx.stroke();
+  }
+
+  for (let dec = -60; dec <= 60; dec += 30) {
+    ctx.beginPath();
+    let first = true;
+    let prevX = null;
+    for (let ra = 0; ra <= 24; ra += 0.15) {
+      const pt = toScreen(projectRaDecRaw(ra, dec));
+      if (first) { ctx.moveTo(pt.x, pt.y); first = false; prevX = pt.x; continue; }
+      if (Math.abs(pt.x - prevX) > canvas.width * 0.3) {
+        ctx.stroke(); ctx.beginPath(); ctx.moveTo(pt.x, pt.y);
+      } else {
+        ctx.lineTo(pt.x, pt.y);
+      }
+      prevX = pt.x;
+    }
+    ctx.stroke();
+  }
+}
+
+function drawStars() {
+  if (!showStars) return;
+
+  for (const star of cachedStarPositions) {
+    const pt = toScreen(star.raw);
+    if (pt.x < -20 || pt.x > canvas.width + 20) continue;
+    if (pt.y < -20 || pt.y > canvas.height + 20) continue;
+
+    const isShared = sharedStarHips.has(star.hipStr);
+    const radius   = Math.max(0.5, (6.5 - star.mag) * 0.55 * Math.sqrt(transform.scale));
+    const alpha    = Math.min(1, 0.3 + (6.5 - star.mag) / 7);
+
+    if (isShared) {
+      const glow = ctx.createRadialGradient(pt.x, pt.y, 0, pt.x, pt.y, radius * 5);
+      glow.addColorStop(0,   `rgba(255, 220, 80, ${alpha})`);
+      glow.addColorStop(0.3, `rgba(255, 200, 60, ${alpha * 0.7})`);
+      glow.addColorStop(1,   "rgba(255, 180, 0, 0)");
+      ctx.beginPath();
+      ctx.arc(pt.x, pt.y, radius * 5, 0, Math.PI * 2);
+      ctx.fillStyle = glow;
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.arc(pt.x, pt.y, radius * 1.3, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(255, 240, 120, ${alpha})`;
+      ctx.fill();
+    } else {
+      const grad = ctx.createRadialGradient(pt.x, pt.y, 0, pt.x, pt.y, radius * 2.5);
+      grad.addColorStop(0,   `rgba(220, 235, 255, ${alpha})`);
+      grad.addColorStop(0.4, `rgba(180, 210, 255, ${alpha * 0.5})`);
+      grad.addColorStop(1,   "rgba(150, 190, 255, 0)");
+      ctx.beginPath();
+      ctx.arc(pt.x, pt.y, radius * 2.5, 0, Math.PI * 2);
+      ctx.fillStyle = grad;
+      ctx.fill();
+    }
+  }
+}
+
+function drawConstellations() {
+  const activeArray  = [...activeCultures];
+  const isMultiple   = activeArray.length > 1;
+
+  for (const key of activeArray) {
+    const segments = cachedEdgeData[key];
+    if (!segments) continue;
+    const color   = colorMap[key];
+    const isHover = hoveredConst && hoveredConst.key === key;
+
+    for (const seg of segments) {
+      const ptA = toScreen({ x: seg.ax, y: seg.ay });
+      const ptB = toScreen({ x: seg.bx, y: seg.by });
+
+      const highlighted = isHover && hoveredConst.constName === seg.constName;
+
+      ctx.beginPath();
+      ctx.moveTo(ptA.x, ptA.y);
+      ctx.lineTo(ptB.x, ptB.y);
+      ctx.strokeStyle  = highlighted ? "#ffffff" : color;
+      ctx.lineWidth    = highlighted ? 2.5 : (isMultiple ? 0.85 : 1.2);
+      ctx.globalAlpha  = highlighted ? 1.0 : (isMultiple ? 0.60 : 0.85);
+      ctx.stroke();
+      ctx.globalAlpha  = 1.0;
+    }
+  }
+}
+
+function render() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = "#06090f";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  drawGrid();
+  drawStars();
+  drawConstellations();
+}
+
+
+function findHovered(mx, my) {
+  const THRESH2 = 64;
+  for (const key of activeCultures) {
+    const segments = cachedEdgeData[key];
+    if (!segments) continue;
+    for (const seg of segments) {
+      const ptA = toScreen({ x: seg.ax, y: seg.ay });
+      const ptB = toScreen({ x: seg.bx, y: seg.by });
+      const dx  = ptB.x - ptA.x;
+      const dy  = ptB.y - ptA.y;
+      const len2 = dx * dx + dy * dy;
+      if (len2 < 1) continue;
+      const t   = Math.max(0, Math.min(1, ((mx - ptA.x) * dx + (my - ptA.y) * dy) / len2));
+      const dist2 = (mx - ptA.x - t * dx) ** 2 + (my - ptA.y - t * dy) ** 2;
+      if (dist2 < THRESH2) return { key, constName: seg.constName, semantics: seg.semantics };
+    }
+  }
+  return null;
+}
+
+function showTooltip(x, y, found) {
+  const culture = skyData.cultures[found.key];
+  document.getElementById("tt-culture").textContent = culture.displayName;
+  document.getElementById("tt-name").textContent    = found.constName;
+  document.getElementById("tt-sem").textContent =
+    found.semantics && found.semantics.length
+      ? "Semantics: " + found.semantics.join(", ")
+      : "";
+
+  const metaDiv  = document.getElementById("tt-meta");
+  const metaParts = [];
+  if (culture.period)    metaParts.push(`<span>Period:</span> ${culture.period}`);
+  if (culture.place)     metaParts.push(`<span>Place:</span> ${culture.place}`);
+  if (culture.phylogeny) metaParts.push(`<span>Phylogeny:</span> ${culture.phylogeny}`);
+  if (culture.sourceRefs && culture.sourceRefs.length)
+    metaParts.push(`<span>Source:</span> ${culture.sourceRefs.slice(0, 2).join(", ")}`);
+  if (culture.licence)   metaParts.push(`<span>Licence:</span> ${culture.licence}`);
+  metaDiv.innerHTML  = metaParts.join("<br>");
+  metaDiv.style.display = metaParts.length ? "block" : "none";
+
+  const sharedStarsInConst = (culture.constellations
+    .find(c => c.name === found.constName)?.stars || [])
+    .filter(h => sharedStarHips.has(String(h)));
+
+  const sharedDiv = document.getElementById("tt-shared");
+  if (sharedStarsInConst.length > 0) {
+    sharedDiv.textContent = `✦ ${sharedStarsInConst.length} shared star(s) in this constellation`;
+    sharedDiv.style.display = "block";
+  } else {
+    sharedDiv.style.display = "none";
+  }
+
+  const tooltip = document.getElementById("tooltip");
+  tooltip.style.display = "block";
+  tooltip.style.left = (x + 14) + "px";
+  tooltip.style.top  = (y - 10) + "px";
+}
+
+function hideTooltip() {
+  document.getElementById("tooltip").style.display = "none";
+}
+
+
+function buildCultureList(filter = "") {
+  const list    = document.getElementById("culture-list");
+  list.innerHTML = "";
+  const lower   = filter.toLowerCase();
+
+  for (const key of allKeys) {
+    const culture = skyData.cultures[key];
+    const label   = culture.displayName || key;
+    if (lower && !label.toLowerCase().includes(lower)) continue;
+
+    const item = document.createElement("div");
+    item.className = "culture-item" + (activeCultures.has(key) ? " active" : "");
+
+    const swatch = document.createElement("div");
+    swatch.className  = "culture-swatch";
+    swatch.style.background = colorMap[key];
+
+    const labelEl = document.createElement("div");
+    labelEl.className   = "culture-label";
+    labelEl.textContent = label;
+
+    const badge = document.createElement("div");
+    badge.className   = "culture-badge";
+    badge.textContent = culture.source === "doinab" ? "Bucur" : "STL";
+
+    const phylogenyEl = document.createElement("div");
+    phylogenyEl.style.cssText = "font-size:9px;color:#2a4a5a;width:100%;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;";
+    if (culture.phylogeny) phylogenyEl.textContent = culture.phylogeny;
+    else if (culture.region) phylogenyEl.textContent = culture.region;
+
+    item.append(swatch, labelEl, badge);
+    if (phylogenyEl.textContent) {
+      item.style.flexWrap = "wrap";
+      item.append(phylogenyEl);
+    }
+    item.addEventListener("click", () => {
+      if (activeCultures.has(key)) activeCultures.delete(key);
+      else activeCultures.add(key);
+      item.classList.toggle("active");
+      buildSharedStarSet();
+      render();
+    });
+
+    list.appendChild(item);
+  }
+}
+
+function zoomAround(factor, cx, cy) {
+  const newScale = Math.max(0.4, Math.min(25, transform.scale * factor));
+  const r = newScale / transform.scale;
+  transform.ox    = cx - r * (cx - transform.ox);
+  transform.oy    = cy - r * (cy - transform.oy);
+  transform.scale = newScale;
+  rebuildAll();
+  render();
+}
+
+function resizeCanvas() {
+  const wrap = document.getElementById("canvas-wrap");
+  canvas.width  = wrap.clientWidth;
+  canvas.height = wrap.clientHeight;
+  rebuildAll();
+  render();
+}
+
+async function init() {
+  canvas = document.getElementById("skyCanvas");
+  ctx    = canvas.getContext("2d");
+
+  try {
+    const response = await fetch(DATA_PATH);
+    if (!response.ok) throw new Error(`HTTP ${response.status}: ${DATA_PATH}`);
+    skyData = await response.json();
+  } catch (error) {
+    document.getElementById("loading-msg").textContent =
+      `Failed to load sky_data.json — ${error.message}. ` +
+      `Run ExtractSky.py first, then serve via: python -m http.server 8000`;
+    return;
+  }
+
+  allKeys = Object.keys(skyData.cultures).sort((a, b) => {
+    const da = skyData.cultures[a].displayName || a;
+    const db = skyData.cultures[b].displayName || b;
+    return da.localeCompare(db);
+  });
+
+  allKeys.forEach((key, i) => { colorMap[key] = PALETTE[i % PALETTE.length]; });
+
+  document.getElementById("loading").style.display = "none";
+
+  resizeCanvas();
+  buildCultureList();
+  window.addEventListener("resize", resizeCanvas);
+
+  canvas.addEventListener("mousedown", e => {
+    drag = { startX: e.clientX, startY: e.clientY, ox: transform.ox, oy: transform.oy };
+    canvas.classList.add("dragging");
+  });
+
+  canvas.addEventListener("mousemove", e => {
+    if (drag) {
+      transform.ox = drag.ox + (e.clientX - drag.startX);
+      transform.oy = drag.oy + (e.clientY - drag.startY);
+      render();
+      return;
+    }
+
+    const rect = canvas.getBoundingClientRect();
+    const mx   = e.clientX - rect.left;
+    const my   = e.clientY - rect.top;
+    const found = findHovered(mx, my);
+
+    if (found) {
+      if (!hoveredConst || hoveredConst.key !== found.key || hoveredConst.constName !== found.constName) {
+        hoveredConst = found;
+        render();
+      }
+      showTooltip(mx, my, found);
+    } else {
+      if (hoveredConst) { hoveredConst = null; render(); }
+      hideTooltip();
+    }
+  });
+
+  canvas.addEventListener("mouseup",    () => { drag = null; canvas.classList.remove("dragging"); });
+  canvas.addEventListener("mouseleave", () => { drag = null; hoveredConst = null; hideTooltip(); render(); });
+
+  canvas.addEventListener("wheel", e => {
+    e.preventDefault();
+    const rect = canvas.getBoundingClientRect();
+    zoomAround(e.deltaY < 0 ? 1.15 : 1 / 1.15, e.clientX - rect.left, e.clientY - rect.top);
+  }, { passive: false });
+
+  document.getElementById("btn-zi").addEventListener("click", () =>
+    zoomAround(1.5, canvas.width / 2, canvas.height / 2));
+
+  document.getElementById("btn-zo").addEventListener("click", () =>
+    zoomAround(1 / 1.5, canvas.width / 2, canvas.height / 2));
+
+  document.getElementById("btn-blurb").addEventListener("click", () => {
+    const blurb = document.getElementById("blurb");
+    const isVisible = blurb.style.display !== "none";
+    blurb.style.display = isVisible ? "none" : "block";
+  });
+
+  document.getElementById("btn-reset").addEventListener("click", () => {
+    transform = { ox: 0, oy: 0, scale: 1 };
+    rebuildAll();
+    render();
+  });
+
+  document.querySelectorAll(".preset-btn").forEach(btn => {
+    btn.addEventListener("click", () => applyPreset(btn.dataset.preset));
+  });
+
+  applyPreset("default");
+
+  document.getElementById("btn-all").addEventListener("click", () => {
+    allKeys.forEach(k => activeCultures.add(k));
+    buildCultureList(document.getElementById("culture-search").value);
+    buildSharedStarSet();
+    render();
+  });
+
+  document.getElementById("btn-none").addEventListener("click", () => {
+    activeCultures.clear();
+    buildCultureList(document.getElementById("culture-search").value);
+    buildSharedStarSet();
+    render();
+  });
+
+  document.getElementById("culture-search").addEventListener("input", e =>
+    buildCultureList(e.target.value));
+
+  document.getElementById("proj-select").addEventListener("change", e => {
+    projection = e.target.value;
+    rebuildAll();
+    render();
+  });
+
+  document.getElementById("btn-stars").addEventListener("click", () => {
+    showStars = !showStars;
+    document.getElementById("btn-stars").textContent = showStars ? "Stars: On" : "Stars: Off";
+    render();
+  });
+}
+
+init();
+</script>
+</body>
+</html>
