@@ -282,6 +282,6 @@ def runExtraction(repoPath, outputPath):
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--repo", default="./stellarium-skycultures")
-    ap.add_argument("--out",  default="./data/viz_data_v2.json")
+    ap.add_argument("--out",  default="./data/overview_data.json")
     args = ap.parse_args()
     runExtraction(args.repo, args.out)
